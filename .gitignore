@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+
+# Virtual environments
+.venv/
+venv/
+
+# Environment files
+.env
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Django
+*.sqlite3
+db.sqlite3
+staticfiles/
+
+# OS/Editor
+.DS_Store
+Thumbs.db
+.vscode/

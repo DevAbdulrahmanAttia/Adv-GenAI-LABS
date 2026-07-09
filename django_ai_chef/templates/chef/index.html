@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Chef + NutriBot</title>
+  <style>
+    @import url("https://fonts.googleapis.com/css2?family=Fraunces:wght@500;700&family=Space+Grotesk:wght@400;500;600&display=swap");
+    :root {
+      --bg: #f6f1e8;
+      --card: #fffdf7;
+      --ink: #1f1a17;
+      --muted: #5c564f;
+      --accent: #c54f2c;
+      --accent-2: #2f7a5a;
+      --accent-3: #d89f5b;
+      --line: #e4d4bf;
+      --shadow: rgba(47, 24, 10, 0.12);
+    }
+    body {
+      margin: 0;
+      font-family: "Space Grotesk", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(232, 160, 88, 0.28), transparent 60%),
+        radial-gradient(circle at 80% 0%, rgba(70, 130, 90, 0.22), transparent 50%),
+        linear-gradient(160deg, #fbf7ef 0%, var(--bg) 55%, #f0e6d7 100%);
+    }
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px;
+      display: grid;
+      gap: 18px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 12px 30px var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+    .card::after {
+      content: "";
+      position: absolute;
+      inset: auto -30% -40% auto;
+      width: 220px;
+      height: 220px;
+      background: radial-gradient(circle, rgba(216, 159, 91, 0.25), transparent 65%);
+      pointer-events: none;
+    }
+    h1, h2, h3 {
+      margin-top: 0;
+      font-family: "Fraunces", "Times New Roman", serif;
+      letter-spacing: 0.4px;
+    }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .pill {
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      padding: 4px 10px;
+      background: #fff;
+    }
+    .mode-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    .mode-pill {
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .mode-pill:hover {
+      border-color: var(--accent-3);
+    }
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    input[type="text"], textarea, select, input[type="number"] {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 14px;
+      box-sizing: border-box;
+      background: #fff;
+    }
+    textarea { min-height: 90px; }
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      background: var(--accent);
+      color: #fff;
+      cursor: pointer;
+      font-weight: 600;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 18px rgba(197, 79, 44, 0.2);
+    }
+    button.secondary { background: var(--accent-2); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+    }
+    pre {
+      background: #111827;
+      color: #f9fafb;
+      padding: 12px;
+      border-radius: 10px;
+      overflow: auto;
+      font-size: 12px;
+      white-space: pre-wrap;
+    }
+    .ok {
+      border: 1px solid #a7f3d0;
+      background: #ecfdf5;
+      color: #065f46;
+      padding: 10px;
+      border-radius: 10px;
+    }
+    .err {
+      border: 1px solid #fecaca;
+      background: #fef2f2;
+      color: #991b1b;
+      padding: 10px;
+      border-radius: 10px;
+    }
+    .hint { font-size: 13px; color: var(--muted); }
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .tag {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px dashed var(--line);
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.7);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" id="chef-flow">
+      <div class="section-title">
+        <h1>AI Chef System Frontend</h1>
+        <span class="tag">Step-locked workflow</span>
+      </div>
+      <p class="hint">Strict 5-step flow: Ingredients -> Preferences -> Meal Options -> Selection -> Final Plan</p>
+      <div class="meta">
+        <span class="pill">Current Step: {{ state.current_step }}/5</span>
+        <span class="pill">Creativity: {{ state.creativity }}</span>
+        <span class="pill">Detail: {{ state.detail }}</span>
+        <span class="pill">Model: {{ state.model }}</span>
+      </div>
+      <div class="mode-bar">
+        <a class="mode-pill" href="#chef-flow">AI Chef Flow</a>
+        <a class="mode-pill" href="#nutri-flow">NutriBot (Day 2)</a>
+      </div>
+      {% if success_message %}
+        <div class="ok" style="margin-top: 12px;">{{ success_message }}</div>
+      {% endif %}
+      {% if error_message %}
+        <div class="err" style="margin-top: 12px;">{{ error_message }}</div>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <h2>Controls</h2>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="controls">
+        <div class="grid">
+          <div>
+            <label>Creativity (0.0 to 2.0)</label>
+            <input type="number" step="0.1" min="0" max="2" name="creativity" value="{{ state.creativity }}">
+          </div>
+          <div>
+            <label>Detail</label>
+            <select name="detail">
+              <option value="concise" {% if state.detail == 'concise' %}selected{% endif %}>concise</option>
+              <option value="detailed" {% if state.detail == 'detailed' %}selected{% endif %}>detailed</option>
+            </select>
+          </div>
+          <div>
+            <label>Model</label>
+            <select name="model">
+              {% for m in supported_models %}
+                <option value="{{ m }}" {% if state.model == m %}selected{% endif %}>{{ m }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <p style="margin-top: 10px;"><button type="submit" class="secondary">Apply Controls</button></p>
+      </form>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="reset">
+        <button type="submit">Reset Workflow</button>
+      </form>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Step 1: Ingredients</h3>
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="step1">
+          <label>Ingredients (comma separated)</label>
+          <textarea name="ingredients" placeholder="tomato, onion, garlic"></textarea>
+          <label>Optional image</label>
+          <input type="file" name="ingredients_image" accept="image/*">
+          <p style="margin-top:10px;"><button type="submit">Complete Step 1</button></p>
+        </form>
+        <p class="hint">Available: {{ state.available_ingredients|join:", " }}</p>
+      </div>
+
+      <div class="card">
+        <h3>Step 2: Preferences</h3>
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="step2">
+          <label>Preferences</label>
+          <textarea name="preferences" placeholder="diet, cuisine, time limit, servings, allergies">{{ state.preferences }}</textarea>
+          <p style="margin-top:10px;"><button type="submit">Complete Step 2</button></p>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Step 3: Meal Options</h3>
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="step3">
+          <button type="submit">Generate Options</button>
+        </form>
+        {% if options_json %}
+          <pre>{{ options_json }}</pre>
+        {% endif %}
+      </div>
+
+      <div class="card">
+        <h3>Step 4: Select Meal</h3>
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="step4">
+          <label>Selected meal name</label>
+          <input type="text" name="selected_meal" value="{{ state.selected_meal }}" placeholder="Enter meal name from options">
+          <p style="margin-top:10px;"><button type="submit">Complete Step 4</button></p>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Step 5: Final Plan</h3>
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="step5">
+          <button type="submit">Generate Final Plan</button>
+        </form>
+        {% if final_plan_json %}
+          <pre>{{ final_plan_json }}</pre>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card" id="nutri-flow">
+      <div class="section-title">
+        <h2>NutriBot (Day 2) - Nutrition Assistant</h2>
+        <span class="tag">Tool-aware agent</span>
+      </div>
+      <p class="hint">Describe a meal or ask for nutrition guidance. The agent only searches or stores data when you ask.</p>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="nutri_analyze">
+        <label>Meal description or question</label>
+        <textarea name="nutrition_text" placeholder="Example: I had grilled chicken, rice, and salad for lunch.">{{ nutri_input }}</textarea>
+        <p style="margin-top:10px;"><button type="submit">Analyze Meal</button></p>
+      </form>
+      {% if nutri_reply %}
+        <pre>{{ nutri_reply }}</pre>
+      {% endif %}
+      <form method="post" style="margin-top: 10px;">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="nutri_reset">
+        <button type="submit" class="secondary">Reset Nutrition Session</button>
+      </form>
+    </div>
+  </div>
+</body>
+</html>
